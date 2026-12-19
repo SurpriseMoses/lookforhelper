@@ -20,6 +20,7 @@ export type Database = {
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           helper_reminders_enabled?: boolean
           id?: number
@@ -39,6 +40,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           helper_user_id: string
@@ -62,6 +64,7 @@ export type Database = {
           longitude: number | null
           province: string
         }
+        ComputedFields: never
         Insert: {
           city_name: string
           country?: string
@@ -88,6 +91,7 @@ export type Database = {
           seeker_user_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           helper_user_id: string
@@ -115,6 +119,7 @@ export type Database = {
           is_active: boolean
           phone_prefix: string
         }
+        ComputedFields: never
         Insert: {
           country_code: string
           country_name: string
@@ -151,6 +156,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           created_at?: string
@@ -198,6 +204,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -230,6 +237,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -258,6 +266,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -287,6 +296,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -355,6 +365,7 @@ export type Database = {
           work_type: string[] | null
           years_experience: number | null
         }
+        ComputedFields: never
         Insert: {
           about_me?: string | null
           age?: number | null
@@ -448,6 +459,7 @@ export type Database = {
           photo_url: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -476,6 +488,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -505,6 +518,7 @@ export type Database = {
           rating: number
           seeker_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -539,6 +553,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_period_end?: string | null
@@ -585,6 +600,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           confirmed_at?: string | null
           confirmed_by_helper?: boolean
@@ -633,6 +649,7 @@ export type Database = {
           payment_reference: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -681,6 +698,7 @@ export type Database = {
           requirements: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           certificate_included?: boolean
@@ -730,6 +748,7 @@ export type Database = {
           image_url: string
           institution_id: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -770,6 +789,7 @@ export type Database = {
           payment_type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -832,6 +852,7 @@ export type Database = {
           verified_at: string | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           banner_url?: string | null
           city?: string | null
@@ -902,6 +923,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id?: string | null
           created_at?: string
@@ -958,6 +980,7 @@ export type Database = {
           seeker_user_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           confirmed_at?: string | null
           created_at?: string
@@ -997,6 +1020,7 @@ export type Database = {
           id: string
           job_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           helper_id: string
@@ -1036,6 +1060,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -1079,6 +1104,7 @@ export type Database = {
           read: boolean
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -1116,6 +1142,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -1147,6 +1174,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           messages_received_last_7_days?: number
@@ -1183,6 +1211,7 @@ export type Database = {
           user_id: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -1229,6 +1258,7 @@ export type Database = {
           reward_given: boolean
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1264,6 +1294,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           context_id?: string | null
@@ -1302,6 +1333,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avg_response_minutes?: number
           id?: string
@@ -1328,6 +1360,7 @@ export type Database = {
           reviewee_user_id: string
           reviewer_user_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -1363,6 +1396,7 @@ export type Database = {
           id: string
           institution_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           helper_id: string
@@ -1388,16 +1422,17 @@ export type Database = {
       saved_searches: {
         Row: {
           created_at: string
-          filters: Json
+          filters: NonNullable<Json>
           id: string
           last_notified_at: string | null
           name: string
           notify_new_matches: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          filters?: Json
+          filters?: NonNullable<Json>
           id?: string
           last_notified_at?: string | null
           name?: string
@@ -1406,7 +1441,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          filters?: Json
+          filters?: NonNullable<Json>
           id?: string
           last_notified_at?: string | null
           name?: string
@@ -1432,6 +1467,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           created_at?: string
@@ -1474,6 +1510,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1497,6 +1534,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1523,6 +1561,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -1564,6 +1603,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           country_of_origin?: string | null
           created_at?: string
@@ -1612,7 +1652,7 @@ export type Database = {
     }
     Functions: {
       admin_list_institutions: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           banner_url: string | null
           city: string | null
@@ -1649,7 +1689,10 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
+      email_queue_dispatch: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
@@ -1660,7 +1703,7 @@ export type Database = {
         Returns: Json
       }
       get_my_institution_private: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           registration_document_url: string
@@ -1668,7 +1711,7 @@ export type Database = {
           rejection_reason: string
         }[]
       }
-      get_my_phone: { Args: never; Returns: string }
+      get_my_phone: { Args: Record<PropertyKey, never>; Returns: string }
       has_active_seeker_subscription: {
         Args: { _user_id: string }
         Returns: boolean
@@ -1723,7 +1766,10 @@ export type Database = {
         Returns: undefined
       }
       track_video_view: { Args: { helper_user_id: string }; Returns: undefined }
-      update_last_active: { Args: never; Returns: undefined }
+      update_last_active: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "seeker" | "helper" | "admin" | "institution"
