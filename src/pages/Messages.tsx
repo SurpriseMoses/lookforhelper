@@ -23,6 +23,7 @@ interface Conversation {
   seeker_user_id: string;
   helper_user_id: string;
   updated_at: string;
+  last_activity: string;
   other_name: string;
   other_avatar: string | null;
   last_message?: string;
@@ -44,6 +45,18 @@ const Messages = () => {
   useLastActive();
   const [searchParams] = useSearchParams();
   const initialConvoId = searchParams.get("conversation");
+  const appendMessage = (msg: Message) => {
+    setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
+    setConversations((prev) =>
+      [...prev]
+        .map((c) =>
+          c.id === msg.conversation_id
+            ? { ...c, last_message: msg.content, last_activity: msg.created_at }
+            : c
+        )
+        .sort((a, b) => b.last_activity.localeCompare(a.last_activity))
+    );
+  };
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConvo, setActiveConvo] = useState<string | null>(initialConvoId);
@@ -56,16 +69,26 @@ const Messages = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { hasActiveSubscription } = useSeekerSubscription();
   const [showPaywall, setShowPaywall] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  // Open the conversation named in the link (e.g. from a notification)
+  useEffect(() => {
+    if (initialConvoId) setActiveConvo(initialConvoId);
+  }, [initialConvoId]);
 
   // Load conversations
   useEffect(() => {
     if (!user) return;
     const loadConversations = async () => {
-      const { data: convos } = await supabase
+      const { data: convos, error: convoError } = await supabase
         .from("conversations")
         .select("*")
         .or(`seeker_user_id.eq.${user.id},helper_user_id.eq.${user.id}`)
         .order("updated_at", { ascending: false });
+
+      if (convoError) {
+        toast({ title: "Could not load conversations", description: convoError.message, variant: "destructive" });
+      }
 
       if (!convos || convos.length === 0) {
         setConversations([]);
@@ -86,16 +109,35 @@ const Messages = () => {
         (profiles ?? []).map((p) => [p.user_id, p])
       );
 
-      const enriched: Conversation[] = convos.map((c) => {
-        const otherId = c.seeker_user_id === user.id ? c.helper_user_id : c.seeker_user_id;
-        const profile = profileMap.get(otherId);
-        return {
-          ...c,
-          other_name: profile?.full_name ?? "User",
-          other_avatar: profile?.avatar_url ?? null,
-          unread_count: 0,
-        };
-      });
+      const enriched: Conversation[] = await Promise.all(
+        convos.map(async (c) => {
+          const otherId = c.seeker_user_id === user.id ? c.helper_user_id : c.seeker_user_id;
+          const profile = profileMap.get(otherId);
+          const [{ data: last }, { count }] = await Promise.all([
+            supabase
+              .from("messages")
+              .select("content, created_at")
+              .eq("conversation_id", c.id)
+              .order("created_at", { ascending: false })
+              .limit(1),
+            supabase
+              .from("messages")
+              .select("id", { count: "exact", head: true })
+              .eq("conversation_id", c.id)
+              .neq("sender_id", user.id)
+              .eq("read", false),
+          ]);
+          return {
+            ...c,
+            other_name: profile?.full_name ?? "User",
+            other_avatar: profile?.avatar_url ?? null,
+            last_message: last?.[0]?.content,
+            last_activity: last?.[0]?.created_at ?? c.updated_at,
+            unread_count: count ?? 0,
+          };
+        })
+      );
+      enriched.sort((a, b) => b.last_activity.localeCompare(a.last_activity));
 
       setConversations(enriched);
       setLoadingConvos(false);
@@ -107,12 +149,22 @@ const Messages = () => {
   useEffect(() => {
     if (!activeConvo || !user) return;
     const loadMessages = async () => {
-      const { data } = await supabase
+      setMessages([]);
+      setLoadError(null);
+      const { data, error } = await supabase
         .from("messages")
         .select("*")
         .eq("conversation_id", activeConvo)
         .order("created_at", { ascending: true });
-      setMessages((data as Message[]) ?? []);
+      if (error) {
+        setLoadError(error.message);
+        return;
+      }
+      setMessages((prev) => {
+        const loaded = (data as Message[]) ?? [];
+        const ids = new Set(loaded.map((m) => m.id));
+        return [...loaded, ...prev.filter((m) => m.conversation_id === activeConvo && !ids.has(m.id))];
+      });
 
       // Mark unread messages as read
       await supabase
@@ -121,6 +173,9 @@ const Messages = () => {
         .eq("conversation_id", activeConvo)
         .neq("sender_id", user.id)
         .eq("read", false);
+      setConversations((prev) =>
+        prev.map((c) => (c.id === activeConvo ? { ...c, unread_count: 0 } : c))
+      );
     };
     loadMessages();
   }, [activeConvo, user]);
@@ -139,7 +194,7 @@ const Messages = () => {
           filter: `conversation_id=eq.${activeConvo}`,
         },
         (payload) => {
-          setMessages((prev) => [...prev, payload.new as Message]);
+          appendMessage(payload.new as Message);
         }
       )
       .subscribe();
@@ -162,14 +217,20 @@ const Messages = () => {
       return;
     }
     setSending(true);
-    const { error } = await supabase.from("messages").insert({
-      conversation_id: activeConvo,
-      sender_id: user.id,
-      content: newMessage.trim(),
-    });
+    const { data: sent, error } = await supabase
+      .from("messages")
+      .insert({
+        conversation_id: activeConvo,
+        sender_id: user.id,
+        content: newMessage.trim(),
+      })
+      .select()
+      .single();
     if (error) {
       toast({ title: "Failed to send", description: error.message, variant: "destructive" });
     } else {
+      // Show it straight away instead of waiting for the live update
+      if (sent) appendMessage(sent as Message);
       setNewMessage("");
     }
     setSending(false);
@@ -211,7 +272,7 @@ const Messages = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-4 h-[calc(100vh-200px)]">
           {/* Conversation List */}
-          <Card className="overflow-hidden">
+          <Card className={`overflow-hidden ${activeConvo ? "hidden md:block" : ""}`}>
             <ScrollArea className="h-full">
               {loadingConvos ? (
                 <div className="p-4 text-center text-muted-foreground text-sm">Loading...</div>
@@ -247,11 +308,23 @@ const Messages = () => {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground truncate">{convo.other_name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {format(new Date(convo.updated_at), "MMM d, HH:mm")}
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className={`text-sm text-foreground truncate ${convo.unread_count > 0 ? "font-bold" : "font-medium"}`}>
+                          {convo.other_name}
+                        </p>
+                        <p className="shrink-0 text-xs text-muted-foreground">
+                          {format(new Date(convo.last_activity), "MMM d, HH:mm")}
+                        </p>
+                      </div>
+                      <p className={`text-xs truncate ${convo.unread_count > 0 ? "text-foreground font-medium" : "text-muted-foreground"}`}>
+                        {convo.last_message ?? "No messages yet"}
                       </p>
                     </div>
+                    {convo.unread_count > 0 && (
+                      <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
+                        {convo.unread_count}
+                      </span>
+                    )}
                   </button>
                 ))
               )}
@@ -259,7 +332,7 @@ const Messages = () => {
           </Card>
 
           {/* Message Area */}
-          <Card className="flex flex-col overflow-hidden">
+          <Card className={`flex-col overflow-hidden ${activeConvo ? "flex" : "hidden md:flex"}`}>
             {!activeConvo ? (
               <div className="flex flex-1 items-center justify-center text-muted-foreground text-sm">
                 Select a conversation to start messaging
@@ -324,6 +397,16 @@ const Messages = () => {
                 {/* Messages */}
                 <ScrollArea className="flex-1 p-4">
                   <div className="space-y-3">
+                    {loadError && (
+                      <p className="text-center text-sm text-destructive">
+                        Could not load messages: {loadError}
+                      </p>
+                    )}
+                    {!loadError && messages.length === 0 && (
+                      <p className="text-center text-sm text-muted-foreground">
+                        No messages yet. Say hello to start the conversation.
+                      </p>
+                    )}
                     {messages.map((msg) => (
                       <div
                         key={msg.id}
